@@ -73,7 +73,7 @@ const passes: DbPass[] = [
 const gateLogs: DbLog[] = [
   { id: 'g1', organizationId: 'org-estate', securityId: 'u-musa', passId: 'p3', action: 'ENTRY', visitorName: 'Tolu (plumber)', createdAt: ago(40 * HOUR) },
   { id: 'g2', organizationId: 'org-estate', securityId: 'u-musa', passId: 'p3', action: 'EXIT', visitorName: 'Tolu (plumber)', createdAt: ago(38 * HOUR) },
-  { id: 'g3', organizationId: 'org-estate', securityId: 'u-musa', passId: null, action: 'DENIED', visitorName: null, notes: 'Invalid code', createdAt: ago(5 * HOUR) },
+  { id: 'g3', organizationId: 'org-estate', securityId: 'u-musa', passId: null, action: 'DENIED', visitorName: null, createdAt: ago(5 * HOUR) },
 ];
 
 const product = (id: string, organizationId: string, name: string, price: string, quantity: number, unit: string, reservedQty = 0): Product => {
@@ -104,6 +104,15 @@ const notifs: (Notif & { userId: string })[] = [
 /* ------------------------------ helpers ------------------------------ */
 
 const publicUser = ({ password: _p, ...u }: DbUser): User => u;
+const splitFullName = (fullName: string) => {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+
+  return {
+    firstName: parts[0] ?? '',
+    otherNames: parts.length > 2 ? parts.slice(1, -1).join(' ') : null,
+    lastName: parts.length > 1 ? parts[parts.length - 1] : null,
+  };
+};
 const orgOf = (id: string) => orgs.find((o) => o.id === id)!;
 const toMembership = (m: DbMembership): Membership => ({ ...m, organization: orgOf(m.organizationId) });
 const myMembership = (userId: string, orgId: string) => memberships.find((m) => m.userId === userId && m.organizationId === orgId);
@@ -258,15 +267,36 @@ on('PATCH', '/visitors/:id/revoke', (c) => {
   return stripCode(p);
 });
 
-const logGate = (organizationId: string, securityId: string, action: GateLog['action'], pass: DbPass | undefined, notes?: string) => {
+const logGate = (
+  organizationId: string,
+  securityId: string,
+  action: GateLog['action'],
+  pass: DbPass | undefined,
+  notes?: string,
+) => {
   const host = pass && users.find((u) => u.id === pass.hostId);
+
   gateLogs.unshift({
-    id: `g-${uid()}`, organizationId, securityId, passId: pass?.id ?? null, action, visitorName: pass?.visitorName ?? null,
-    notes: notes ?? null, createdAt: iso(Date.now()),
-    pass: pass && host ? { visitorName: pass.visitorName, host: { fullName: host.fullName } } : null,
+    id: `g-${uid()}`,
+    organizationId,
+    securityId,
+    passId: pass?.id ?? null,
+    action,
+    visitorName: pass?.visitorName ?? null,
+    createdAt: iso(Date.now()),
+
+    pass:
+      pass && host
+        ? {
+            visitorName: pass.visitorName,
+            host: {
+              id: host.id,
+              ...splitFullName(host.fullName),
+            },
+          }
+        : null,
   });
 };
-
 on('POST', '/visitors/verify', (c) => {
   const user = need(c);
   const { organizationId, code } = c.body ?? {};

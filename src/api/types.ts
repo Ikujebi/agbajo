@@ -4,18 +4,53 @@
  */
 export type Money = string | number;
 
-export type OrgType = 'ESTATE' | 'SHOP' | 'CHURCH' | 'MOSQUE' | 'ARTISAN' | 'COMPANY' | 'COMMUNITY_GROUP' | 'OTHER';
+export type OrgType =
+  | "ESTATE"
+  | "SHOP"
+  | "CHURCH"
+  | "MOSQUE"
+  | "ARTISAN"
+  | "COMPANY"
+  | "COMMUNITY_GROUP"
+  | "OTHER";
 export type MembershipRole =
-  | 'OWNER' | 'CHAIRMAN' | 'SUPER_ADMIN' | 'ADMIN' | 'MANAGER' | 'SECURITY' | 'RESIDENT'
-  | 'ATTENDANT' | 'MEMBER' | 'RIDER' | 'STAFF' | 'ACCOUNTANT' | 'MODERATOR';
-export type MembershipStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
-export type PassStatus = 'ACTIVE' | 'COMPLETED' | 'EXPIRED' | 'REVOKED';
-export type GateAction = 'ENTRY' | 'EXIT' | 'DENIED';
-export type ChatPrivacy = 'EVERYONE' | 'MY_ORGS_ONLY' | 'REQUEST_ONLY' | 'ADMINS_ONLY';
-export type ProductStatus = 'DRAFT' | 'ACTIVE' | 'OUT_OF_STOCK' | 'ARCHIVED';
+  | "OWNER"
+  | "CHAIRMAN"
+  | "SUPER_ADMIN"
+  | "ADMIN"
+  | "MANAGER"
+  | "SECURITY"
+  | "RESIDENT"
+  | "ATTENDANT"
+  | "MEMBER"
+  | "RIDER"
+  | "STAFF"
+  | "ACCOUNTANT"
+  | "MODERATOR";
+export type MembershipStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "SUSPENDED";
+export type PassStatus = "ACTIVE" | "COMPLETED" | "EXPIRED" | "REVOKED";
+export type GateAction = "ENTRY" | "EXIT" | "DENIED";
+export type ChatPrivacy =
+  | "EVERYONE"
+  | "MY_ORGS_ONLY"
+  | "REQUEST_ONLY"
+  | "ADMINS_ONLY";
+export type ProductStatus = "DRAFT" | "ACTIVE" | "OUT_OF_STOCK" | "ARCHIVED";
 export type NotificationType =
-  | 'GENERAL' | 'ORDER' | 'PAYMENT' | 'VISITOR_PASS' | 'CHAT' | 'SERVICE_BOOKING'
-  | 'DELIVERY' | 'SAFETY' | 'EVENT' | 'SYSTEM';
+  | "GENERAL"
+  | "ORDER"
+  | "PAYMENT"
+  | "VISITOR_PASS"
+  | "CHAT"
+  | "SERVICE_BOOKING"
+  | "DELIVERY"
+  | "SAFETY"
+  | "EVENT"
+  | "SYSTEM";
 
 export type User = {
   id: string;
@@ -67,7 +102,7 @@ export type Member = {
   status: MembershipStatus;
   unit?: string | null;
   title?: string | null;
-  user: Pick<User, 'id' | 'fullName' | 'phone' | 'avatarUrl'>;
+  user: Pick<User, "id" | "fullName" | "phone" | "avatarUrl">;
 };
 
 /**
@@ -80,6 +115,7 @@ export type Pass = {
   hostId: string;
   visitorName: string;
   visitorPhone?: string | null;
+  visitorEmail?: string | null;
   purpose?: string | null;
   validFrom: string;
   validUntil: string;
@@ -88,25 +124,55 @@ export type Pass = {
   status: PassStatus;
   createdAt: string;
   revokedAt?: string | null;
+  destinationUnit?: VisitorUnit | null;
+  shareDirections?: boolean;
 };
-export type CreatedPass = Pass & { code: string };
 
+export type CreatedPass = Pass & {
+  code: string;
+  directionsUrl: string | null;
+  shareMessage: string;
+  whatsappUrl: string;
+  smsSent: boolean | null;
+  emailSent: boolean | null;
+};
+export type VisitorUnit = {
+  id?: string;
+  unitNumber: string;
+  building?: string | null;
+};
 export type VerifyResponse = {
+  valid: true;
   visitorName: string;
   purpose?: string | null;
-  host: { id: string; fullName: string };
-  pass: Pick<Pass, 'id' | 'entriesUsed' | 'maxEntries' | 'validUntil'>;
+  host: {
+    id: string;
+    firstName: string;
+    otherNames?: string | null;
+    lastName?: string | null;
+    phone?: string | null;
+  };
+  destination: string | null;
+  pass: Pass;
 };
 
 export type GateLog = {
   id: string;
+  organizationId: string;
   passId?: string | null;
+  securityId: string;
   action: GateAction;
   visitorName?: string | null;
-  notes?: string | null;
   createdAt: string;
-  pass?: { visitorName: string; host: { fullName: string } } | null;
-  security?: { fullName: string } | null;
+  pass?: {
+    visitorName: string;
+    host: {
+      id: string;
+      firstName: string;
+      otherNames?: string | null;
+      lastName?: string | null;
+    };
+  } | null;
 };
 
 export type Product = {
@@ -123,7 +189,7 @@ export type Product = {
   imageUrl?: string | null;
   status: ProductStatus;
   isAvailable: boolean;
-  organization?: Pick<Org, 'id' | 'name' | 'city' | 'acceptingOrders'>;
+  organization?: Pick<Org, "id" | "name" | "city" | "acceptingOrders">;
 };
 
 export type Notif = {
@@ -136,11 +202,11 @@ export type Notif = {
   createdAt: string;
 };
 
-export type ConversationStatus = 'ACTIVE' | 'REQUESTED' | 'DECLINED'; // adjust based on your backend values
+export type ConversationStatus = "ACTIVE" | "REQUESTED" | "DECLINED"; // adjust based on your backend values
 
 export type ConversationItem = {
   id: string;
-  status: 'ACTIVE' | 'REQUESTED' | 'DECLINED';
+  status: "ACTIVE" | "REQUESTED" | "DECLINED";
   initiatorId: string;
   other: {
     id: string;
@@ -167,11 +233,10 @@ export type Message = {
   createdAt: string;
 };
 
-
 export type MessageType =
-  | 'TEXT'
-  | 'IMAGE'
-  | 'VIDEO'
-  | 'AUDIO'
-  | 'FILE'
-  | 'DOCUMENT';
+  | "TEXT"
+  | "IMAGE"
+  | "VIDEO"
+  | "AUDIO"
+  | "FILE"
+  | "DOCUMENT";

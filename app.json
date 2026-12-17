@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "Adugbo",
@@ -6,19 +7,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "icon": "./assets/images/icon.png",
-    "splash": {
-      "image": "./assets/images/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FAF7FF"
-    },
+    "icon": "./assets/images/blogo.png",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.adugbo.app"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/images/blogo.png",
         "backgroundColor": "#FAF7FF"
       },
       "package": "com.adugbo.app"
@@ -31,7 +27,19 @@
         {
           "cameraPermission": "Adugbo uses the camera to scan visitor QR codes at the gate."
         }
-      ]
+      ],
+      "expo-image",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/blogo.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#FAF7FF"
+        }
+      ],
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": false
