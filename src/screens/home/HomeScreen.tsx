@@ -10,10 +10,11 @@ import type { Membership, MembershipRole, MembershipStatus } from '../../api/typ
 
 // Safe status badge color mapping
 const statusColor: Record<MembershipStatus, string> = {
-  APPROVED: colors.success,
-  PENDING: colors.accent ?? colors.muted,
-  REJECTED: colors.danger,
-  SUSPENDED: colors.danger,
+  ACTIVE: colors.active,
+  APPROVED: colors.approved,
+  PENDING: colors.pending,
+  REJECTED: colors.rejected,
+  SUSPENDED: colors.suspended,
 };
 
 const ADMIN_ROLES: MembershipRole[] = [

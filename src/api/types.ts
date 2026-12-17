@@ -30,6 +30,7 @@ export type MembershipRole =
 export type MembershipStatus =
   | "PENDING"
   | "APPROVED"
+  | "ACTIVE"
   | "REJECTED"
   | "SUSPENDED";
 export type PassStatus = "ACTIVE" | "COMPLETED" | "EXPIRED" | "REVOKED";
